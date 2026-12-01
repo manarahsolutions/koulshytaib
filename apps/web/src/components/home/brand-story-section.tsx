@@ -52,17 +52,17 @@ export function BrandStorySection({ className }: { className?: string }) {
                 className="inline-block h-px w-5 bg-brand-secondary"
                 aria-hidden
               />
-              طعم مألوف
+              ريحة البيت
             </p>
             <h2
               id="home-story-heading"
               className="text-balance text-xl font-semibold tracking-tight text-brand-navy sm:text-2xl"
             >
-              طعم البيت يوصل لبابك
+              طبخة أهلنا توصلك لحد الباب
             </h2>
             <p className="typo-body-s text-pretty text-text-muted sm:text-base">
-              أكل يذكّرك باللمّة — دافئ، مرتّب، ومناسب للبيت. من غير ادعاءات كبيرة،
-              بس نية واضحة: طعم البيت أقرب لك.
+              أكل يذكّرك بلمّة الأهل وسفرة يوم الجمعة. نطبخه مثل ما ينطبخ بالبيت،
+              على مهلنا وبنفَس طيب، حتى توصلك الطبخة دافية وتاكلها بالعافية.
             </p>
           </div>
         </div>
