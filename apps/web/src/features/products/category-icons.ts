@@ -7,6 +7,7 @@ import {
   CookingPot,
   Croissant,
   CupSoda,
+  Flame,
   HandPlatter,
   Salad,
   Soup,
@@ -26,6 +27,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 /** Dashboard categories have opaque ids, so match on the Arabic name. */
 const NAME_ICONS: [RegExp, LucideIcon][] = [
   [/محاشي|محشي|دولم/, CookingPot],
+  [/مقالي|مقلي/, Flame],
   [/مقبلات|كبة|سمبوس/, Salad],
   [/معجنات|مخبوزات|فطائر/, Croissant],
   [/حلويات|كليچة|كليجة/, CakeSlice],
