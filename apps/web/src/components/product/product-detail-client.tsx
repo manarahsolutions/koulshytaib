@@ -22,6 +22,7 @@ import {
   productHasOptions,
   resolveAndValidateSelections,
 } from "@/features/products/product-options";
+import { useProductOfferPrice } from "@/features/offers/use-offers";
 import { getProductImages } from "@/features/products/product-images";
 import { getProductById } from "@/features/products/product-repository";
 import {
@@ -73,6 +74,8 @@ export function ProductDetailClient() {
     }
     return configuredUnitPrice(product.price, validated.selections);
   }, [product, selectedIds]);
+
+  const offerPrice = useProductOfferPrice(product, unitPrice);
 
   if (!product || !publiclyBrowsable) {
     return (
@@ -211,7 +214,16 @@ export function ProductDetailClient() {
         </div>
 
         <div className="mt-4">
-          <Price amount={unitPrice} compareAtAmount={product.oldPrice} size="lg" />
+          <Price
+            amount={offerPrice.price}
+            compareAtAmount={offerPrice.compareAt}
+            size="lg"
+          />
+          {offerPrice.offerTitle ? (
+            <p className="typo-caption mt-1 text-brand-primary">
+              عرض: {offerPrice.offerTitle}
+            </p>
+          ) : null}
           {hasOptions && unitPrice !== product.price ? (
             <p className="typo-caption mt-1 text-text-muted">
               الأساسي {formatPriceIQD(product.price)} + الخيارات
@@ -337,7 +349,7 @@ export function ProductDetailClient() {
               onClick={handleAdd}
               className="h-12 w-full rounded-2xl"
             >
-              أضف للسلة · {formatPriceIQD(unitPrice * qty)}
+              أضف للسلة · {formatPriceIQD(offerPrice.price * qty)}
             </Button>
           </div>
         )}

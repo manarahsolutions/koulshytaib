@@ -119,9 +119,6 @@ export function OrderSummary({
         </div>
       </dl>
 
-      <p className="typo-caption mt-3 text-text-subtle">
-        رسوم التوصيل تجريبية للتطوير وليست سعراً نهائياً مؤكداً.
-      </p>
     </aside>
   );
 }

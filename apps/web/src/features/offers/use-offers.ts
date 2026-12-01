@@ -12,7 +12,10 @@ import {
   getSecondaryOffers,
   type OfferListFilter,
 } from "@/features/offers/selectors";
+import { applyOffersToLines } from "@/features/offers/apply-offers";
+import { listOffers } from "@/features/offers/offer-repository";
 import type { Offer } from "@/features/offers/types";
+import type { Product } from "@/types/catalog";
 import {
   getProductsSnapshot,
   subscribeProducts,
@@ -57,7 +60,7 @@ export function useAdminOfferList(input: {
   const revision = useOffersRevision();
   return useMemo(
     () => filterAdminOffers({ query: input.query, status: input.status }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [input.query, input.status, revision],
   );
 }
@@ -70,7 +73,41 @@ export function useCustomerOfferViews() {
       secondary: getSecondaryOffers(),
       all: getCustomerOffers(),
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [revision],
   );
+}
+
+/**
+ * Price a customer sees for one unit, with the best live offer applied —
+ * same engine as the cart, so card, product page and cart always agree.
+ */
+export function useProductOfferPrice(
+  product: Product | undefined,
+  unitPrice: number = product?.price ?? 0,
+): { price: number; compareAt?: number; offerTitle?: string } {
+  const revision = useOffersRevision();
+  return useMemo(() => {
+    if (!product) return { price: unitPrice };
+    const [line] = applyOffersToLines(
+      [
+        {
+          productId: product.id,
+          catalogUnitPrice: unitPrice,
+          baseUnitPrice: product.price,
+          quantity: 1,
+        },
+      ],
+      listOffers(),
+    );
+    if (line?.offerId) {
+      return {
+        price: line.unitPrice,
+        compareAt: unitPrice,
+        offerTitle: line.offerTitle,
+      };
+    }
+    return { price: unitPrice, compareAt: product.oldPrice };
+    // `revision` re-runs this when offers or products change in the cache.
+  }, [product, unitPrice, revision]);
 }

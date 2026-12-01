@@ -11,6 +11,7 @@ import {
   selectCartItemQuantity,
   useCartStore,
 } from "@/features/cart/cart-store";
+import { useProductOfferPrice } from "@/features/offers/use-offers";
 import { productHasRequiredOptions } from "@/features/products/product-options";
 import { isProductAvailable } from "@/features/products/selectors";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
@@ -48,6 +49,7 @@ export function ProductCard({
     selectCartItemQuantity(s, product.id),
   );
   const addItem = useCartStore((s) => s.addItem);
+  const offerPrice = useProductOfferPrice(product);
   const setQuantity = useCartStore((s) => s.setQuantity);
 
   const handleAdd = () => {
@@ -160,8 +162,8 @@ export function ProductCard({
           </p>
           <div className="mt-1 flex items-end justify-between gap-3">
             <Price
-              amount={product.price}
-              compareAtAmount={product.oldPrice}
+              amount={offerPrice.price}
+              compareAtAmount={offerPrice.compareAt}
               size="sm"
               stack
               className="min-w-0"
@@ -252,8 +254,8 @@ export function ProductCard({
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <Price
-            amount={product.price}
-            compareAtAmount={product.oldPrice}
+            amount={offerPrice.price}
+            compareAtAmount={offerPrice.compareAt}
             size="sm"
             stack
             className="min-w-0"
