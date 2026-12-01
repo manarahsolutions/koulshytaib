@@ -3,7 +3,10 @@
 import { LayoutGrid, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { BrandPattern } from "@/components/brand/brand-pattern";
+import {
+  OrnamentBorderSvg,
+  OrnamentFieldSvg,
+} from "@/components/brand/brand-ornaments";
 import { DecorativeMotif } from "@/components/brand/decorative-motif";
 import { HorizontalScroller } from "@/components/layout/horizontal-scroller";
 import { PageContainer } from "@/components/layout/page-container";
@@ -56,12 +59,19 @@ export function MenuPageClient() {
             "px-4 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6",
           )}
         >
-          <BrandPattern
-            name="header"
-            opacity={0.95}
-            className="absolute inset-0"
-            hideIfMissing={false}
-          />
+          {/* Guideline ornaments on the side away from the RTL copy, fading inward */}
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 w-[55%] opacity-45 [mask-image:linear-gradient(to_right,black_35%,transparent)] sm:w-[45%] sm:opacity-60"
+            aria-hidden
+          >
+            <OrnamentFieldSvg />
+          </div>
+          <div
+            className="pointer-events-none absolute inset-x-6 top-3 opacity-70"
+            aria-hidden
+          >
+            <OrnamentBorderSvg height={10} />
+          </div>
           {/* Soft veil only under copy/search so pattern stays visible */}
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-linear-to-t from-surface-warm/90 via-surface-warm/35 to-transparent"

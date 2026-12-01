@@ -1,12 +1,17 @@
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  OrnamentBorderSvg,
+  OrnamentCornerSvg,
+  OrnamentSideSvg,
+} from "@/components/brand/brand-ornaments";
 import { DecorativeMotif } from "@/components/brand/decorative-motif";
 import { PageContainer } from "@/components/layout/page-container";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
 
-/** Full hero art: floral sides + bottom border + feathered dish (from assets/header). */
+/** Hero art: parchment + feathered dish; ornaments are drawn on top in SVG. */
 const HERO_BG_SRC = "/images/hero/header-bg.webp";
 
 /**
@@ -43,6 +48,26 @@ export function HeroSection({ className }: { className?: string }) {
             className="pointer-events-none absolute inset-0 bg-background/20"
             aria-hidden
           />
+
+          {/* Brand guideline ornaments (physical sides: the photo is not mirrored) */}
+          <div
+            className="pointer-events-none absolute inset-y-5 left-4 hidden w-20 opacity-85 sm:block lg:left-8 lg:w-24"
+            aria-hidden
+          >
+            <OrnamentSideSvg />
+          </div>
+          <div
+            className="pointer-events-none absolute right-4 top-4 size-16 opacity-85 sm:size-24 lg:right-8 lg:top-6 lg:size-28"
+            aria-hidden
+          >
+            <OrnamentCornerSvg />
+          </div>
+          <div
+            className="pointer-events-none absolute inset-x-6 bottom-3 opacity-80"
+            aria-hidden
+          >
+            <OrnamentBorderSvg height={12} />
+          </div>
 
           <div
             className={cn(

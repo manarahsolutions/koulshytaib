@@ -1,5 +1,5 @@
 import { Film } from "lucide-react";
-import { BrandPattern } from "@/components/brand/brand-pattern";
+import { OrnamentFieldSvg } from "@/components/brand/brand-ornaments";
 import { DecorativeMotif } from "@/components/brand/decorative-motif";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
@@ -40,12 +40,9 @@ export function FoodMediaPlaceholder({
       aria-label={resolvedLabel}
     >
       {tone === "cream" ? (
-        <BrandPattern
-          name="floral"
-          opacity={0.07}
-          className="absolute inset-0"
-          hideIfMissing={false}
-        />
+        <div className="absolute inset-0 opacity-[0.14]" aria-hidden>
+          <OrnamentFieldSvg />
+        </div>
       ) : null}
 
       <div
