@@ -63,8 +63,10 @@ export function HeroSection({ className }: { className?: string }) {
                     "text-[2rem] leading-[1.25] sm:text-[2.45rem] sm:leading-[1.22] lg:text-[2.75rem] lg:leading-[1.18]",
                   )}
                 >
-                  <span className="block text-brand-navy">أكل بيت</span>
-                  <span className="block text-brand-primary">يوصل لبابك</span>
+                  <span className="block text-brand-navy">
+                    تجهيزات أكل البيت العراقي
+                  </span>
+                  <span className="block text-brand-primary">على أصوله</span>
                 </h1>
 
                 <div
@@ -82,7 +84,7 @@ export function HeroSection({ className }: { className?: string }) {
                 </div>
 
                 <p className="typo-body-s mx-auto max-w-sm text-pretty text-text-muted sm:text-base sm:leading-[var(--leading-body)]">
-                  أكلاتنا من قلب البيت العراقي، نختار الأفضل لعائلتك.
+                  كل نكهة بمكانها الصح
                 </p>
               </div>
 
