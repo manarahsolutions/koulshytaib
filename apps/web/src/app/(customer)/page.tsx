@@ -23,10 +23,10 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "كلشي طيب — أكل بيتي يوصل لبابك",
   description:
-    "أكل بيتي دافئ للّمّة — توصيل لباب البيت فقط. تصفّح المنيو واطلب كضيف بدون تسجيل.",
+    "أكل بيتي دافئ للّمّة — يوصل لبابك. تصفّح المنيو واطلب كضيف بدون تسجيل.",
   openGraph: {
     title: "كلشي طيب",
-    description: "أكل بيتي — توصيل فقط",
+    description: "أكل بيتي — يوصل لبابك",
     locale: "ar_IQ",
     type: "website",
   },

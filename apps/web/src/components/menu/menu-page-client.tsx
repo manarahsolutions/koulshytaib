@@ -83,7 +83,7 @@ export function MenuPageClient() {
               المنيو
             </h1>
             <p className="typo-body-s mt-2 max-w-lg text-text-muted">
-              تصفّح المنيو، اختَر الأكل، وأضفه للسلة — توصيل لباب البيت فقط.
+              تصفّح المنيو، اختَر الأكل، وأضفه للسلة — يوصل لبابك.
             </p>
 
             <div className="relative mt-5 max-w-xl">

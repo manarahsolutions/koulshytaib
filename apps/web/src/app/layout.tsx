@@ -23,10 +23,10 @@ export const metadata: Metadata = {
     default: "كلشي طيب",
     template: "%s | كلشي طيب",
   },
-  description: "أكل بيتي دافئ — توصيل لباب البيت فقط. طلب كضيف بدون تسجيل.",
+  description: "أكل بيتي دافئ — يوصل لبابك. طلب كضيف بدون تسجيل.",
   openGraph: {
     title: "كلشي طيب",
-    description: "أكل بيتي — توصيل فقط",
+    description: "أكل بيتي — يوصل لبابك",
     locale: "ar_IQ",
     type: "website",
   },

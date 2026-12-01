@@ -66,7 +66,7 @@ export function CartPageClient() {
           سلة الطلبات
         </h1>
         <p className="typo-caption mt-1 text-text-muted">
-          راجع الطلب قبل الإكمال — توصيل لباب البيت فقط
+          راجع الطلب قبل الإكمال — يوصل لبابك
         </p>
 
         <ul className="mt-6 max-w-2xl space-y-3">

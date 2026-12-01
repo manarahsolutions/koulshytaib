@@ -38,7 +38,7 @@ export function CustomerFooter({
           <div className="space-y-1.5">
             <p className="text-base font-bold text-brand-navy">كلشي طيب</p>
             <p className="typo-caption max-w-xs text-text-muted">
-              أكل بيتي — توصيل لباب البيت فقط
+              أكل بيتي — يوصل لبابك
             </p>
           </div>
 
