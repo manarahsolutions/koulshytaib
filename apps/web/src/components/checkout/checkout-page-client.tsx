@@ -64,6 +64,7 @@ import type {
   OrderLineSnapshot,
   PaymentMethodId,
 } from "@/types/order";
+import { CatalogGate } from "@/components/system/catalog-gate";
 
 type FormValues = {
   name: string;
@@ -114,7 +115,16 @@ function validate(values: FormValues): FormErrors {
 
 const FIELD_ORDER: FieldKey[] = ["name", "phone", "address", "paymentMethod"];
 
+/** Waits for the real catalog so customers never see demo data. */
 export function CheckoutPageClient() {
+  return (
+    <CatalogGate>
+      <CheckoutPageClientContent />
+    </CatalogGate>
+  );
+}
+
+function CheckoutPageClientContent() {
   const router = useRouter();
   const hydrated = useCartHydrated();
   const formId = useId();

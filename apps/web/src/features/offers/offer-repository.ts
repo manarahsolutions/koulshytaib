@@ -10,6 +10,7 @@ import type {
 } from "@/features/offers/types";
 import { getProductById } from "@/features/products/product-repository";
 import { createOpaqueId } from "@/lib/id";
+import { shouldUseSeedCatalog } from "@/features/products/catalog-ready";
 
 const byId = new Map<string, Offer>();
 const listeners = new Set<() => void>();
@@ -32,8 +33,10 @@ function emit(): void {
 
 export function ensureOffersSeeded(): void {
   if (seeded) return;
-  for (const offer of SEED_OFFERS) {
-    byId.set(offer.id, { ...offer, productIds: [...offer.productIds] });
+  if (shouldUseSeedCatalog()) {
+    for (const offer of SEED_OFFERS) {
+      byId.set(offer.id, { ...offer, productIds: [...offer.productIds] });
+    }
   }
   seeded = true;
   rebuild();

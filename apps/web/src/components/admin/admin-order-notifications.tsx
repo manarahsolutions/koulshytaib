@@ -46,7 +46,7 @@ export function AdminOrderNotifications({
         سجل الإشعارات
       </h2>
       <p className="mt-1 text-xs text-text-muted">
-        سجل الإرسال: mock تلقائي + روابط واتساب يدوية (deeplink) للمطبخ/الزبون
+        الرسائل التلقائية للزبون، وروابط واتساب للمطبخ والزبون.
       </p>
 
       {error ? (

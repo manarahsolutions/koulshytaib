@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/backend";
 import { replaceCustomersFromServer } from "@/features/customers/customer-repository";
 import { replaceOffersFromServer } from "@/features/offers/offer-repository";
+import { markCatalogReady } from "@/features/products/catalog-ready";
 import { replaceOrdersFromServer } from "@/features/orders/order-registry";
 import { replaceLoyaltyFromServer } from "@/features/loyalty/loyalty-repository";
 import { setLoyaltyConfig } from "@/features/loyalty/loyalty-service";
@@ -28,18 +29,24 @@ export function DbHydrateClient({ scope }: { scope: "admin" | "customer" }) {
     ran.current = true;
 
     void (async () => {
-      const status = await databaseStatusAction();
-      if (!status.configured) return;
+      try {
+        const status = await databaseStatusAction();
+        if (!status.configured) return;
 
-      const catalog = await fetchCatalogAction();
-      if (catalog.ok) {
-        replaceCategoriesFromServer(catalog.data.categories);
-        replaceProductsFromServer(catalog.data.products);
-      }
-
-      const offers = await fetchOffersAction();
-      if (offers.ok) {
-        replaceOffersFromServer(offers.data);
+        const [catalog, offers] = await Promise.all([
+          fetchCatalogAction(),
+          fetchOffersAction(),
+        ]);
+        if (catalog.ok) {
+          replaceCategoriesFromServer(catalog.data.categories);
+          replaceProductsFromServer(catalog.data.products);
+        }
+        if (offers.ok) {
+          replaceOffersFromServer(offers.data);
+        }
+      } finally {
+        // Never leave customer pages stuck on their loading state
+        markCatalogReady();
       }
 
       if (scope === "admin") {

@@ -143,7 +143,7 @@ export function OrderSuccessClient() {
         <p className="mt-6 rounded-2xl border border-border-soft bg-surface-warm px-4 py-3 text-sm text-text-muted">
           {kitchenError
             ? kitchenError
-            : "تواصل مع المطعم عبر الهاتف إذا احتجت تأكيد إضافي — رقم واتساب المطبخ غير مُعدّ حالياً."}
+            : "إذا احتجت تأكيد إضافي، تواصل ويا المطعم بالهاتف."}
         </p>
       ) : (
         <p className="mt-6 text-sm text-text-muted">جارٍ تجهيز رابط واتساب…</p>

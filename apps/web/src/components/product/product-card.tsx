@@ -139,7 +139,7 @@ export function ProductCard({
               sizes="96px"
             />
           ) : (
-            <FoodMediaPlaceholder label="صورة الطبق لاحقاً" tone="cream" />
+            <FoodMediaPlaceholder label={product.name} tone="cream" />
           )}
           {!available ? (
             <span className="absolute inset-x-0 bottom-0 bg-brand-navy/80 py-0.5 text-center text-[0.625rem] font-medium text-on-dark">
@@ -205,7 +205,7 @@ export function ProductCard({
             sizes={isRail ? "192px" : "(max-width:1024px) 50vw, 25vw"}
           />
         ) : (
-          <FoodMediaPlaceholder label="صورة الطبق لاحقاً" tone="cream" />
+          <FoodMediaPlaceholder label={product.name} tone="cream" />
         )}
 
         {badge ? (

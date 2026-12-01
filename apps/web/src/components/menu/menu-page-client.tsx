@@ -19,8 +19,18 @@ import {
 } from "@/features/products/use-catalog";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
+import { CatalogGate } from "@/components/system/catalog-gate";
 
+/** Waits for the real catalog so customers never see demo data. */
 export function MenuPageClient() {
+  return (
+    <CatalogGate>
+      <MenuPageClientContent />
+    </CatalogGate>
+  );
+}
+
+function MenuPageClientContent() {
   const searchParams = useSearchParams();
   const categoryFromUrl = searchParams.get("category");
   const [query, setQuery] = useState("");

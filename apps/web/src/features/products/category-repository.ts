@@ -10,6 +10,7 @@ import type {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from "@/types/catalog";
+import { shouldUseSeedCatalog } from "@/features/products/catalog-ready";
 
 const byId = new Map<string, Category>();
 const listeners = new Set<() => void>();
@@ -29,8 +30,10 @@ function emit(): void {
 
 export function ensureCatalogSeeded(): void {
   if (seeded) return;
-  for (const category of SEED_CATEGORIES) {
-    byId.set(category.id, { ...category });
+  if (shouldUseSeedCatalog()) {
+    for (const category of SEED_CATEGORIES) {
+      byId.set(category.id, { ...category });
+    }
   }
   seeded = true;
   rebuild();

@@ -1,6 +1,5 @@
 export { HorizontalScroller } from "./horizontal-scroller";
 export type { HorizontalScrollerProps } from "./horizontal-scroller";
-export { PagePlaceholder } from "./page-placeholder";
 export { CartAnnouncer } from "./cart-announcer";
 export { BrandLogo } from "./brand-logo";
 export { CartButton } from "./cart-button";

@@ -21,8 +21,18 @@ import { useCatalogRevision } from "@/features/products/use-catalog";
 import { formatPriceIQD } from "@/lib/format/price";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
+import { CatalogGate } from "@/components/system/catalog-gate";
 
+/** Waits for the real catalog so customers never see demo data. */
 export function CartPageClient() {
+  return (
+    <CatalogGate>
+      <CartPageClientContent />
+    </CatalogGate>
+  );
+}
+
+function CartPageClientContent() {
   useCatalogRevision();
   const items = useCartStore((s) => s.items);
   const subtotal = useCartStore(selectCartSubtotal);

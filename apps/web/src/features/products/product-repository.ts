@@ -15,6 +15,7 @@ import type {
   ProductOptionGroupDraft,
   UpdateProductInput,
 } from "@/types/catalog";
+import { shouldUseSeedCatalog } from "@/features/products/catalog-ready";
 
 function draftsToOptionGroups(
   productId: string,
@@ -76,8 +77,10 @@ function emit(): void {
 export function ensureProductCatalogSeeded(): void {
   ensureCatalogSeeded();
   if (seeded) return;
-  for (const product of SEED_PRODUCTS) {
-    byId.set(product.id, { ...product });
+  if (shouldUseSeedCatalog()) {
+    for (const product of SEED_PRODUCTS) {
+      byId.set(product.id, { ...product });
+    }
   }
   seeded = true;
   rebuild();

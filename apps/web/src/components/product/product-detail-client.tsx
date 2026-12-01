@@ -33,8 +33,18 @@ import { useCatalogRevision } from "@/features/products/use-catalog";
 import { formatPriceIQD } from "@/lib/format/price";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
+import { CatalogGate } from "@/components/system/catalog-gate";
 
+/** Waits for the real catalog so customers never see demo data. */
 export function ProductDetailClient() {
+  return (
+    <CatalogGate>
+      <ProductDetailClientContent />
+    </CatalogGate>
+  );
+}
+
+function ProductDetailClientContent() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   useCatalogRevision();
@@ -155,7 +165,7 @@ export function ProductDetailClient() {
               <FoodMediaPlaceholder
                 className="min-h-full"
                 intent="product"
-                label="صورة الطبق لاحقاً"
+                label={product.name}
               />
             )}
             <div

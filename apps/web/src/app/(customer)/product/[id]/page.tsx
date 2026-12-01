@@ -1,10 +1,9 @@
 import { ProductDetailClient } from "@/components/product/product-detail-client";
-import { listProducts } from "@/features/products/product-repository";
-
+/** Products live in the database; pages render on demand, none prebuilt. */
 export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return listProducts().map((product) => ({ id: product.id }));
+  return [];
 }
 
 export default function ProductPage() {

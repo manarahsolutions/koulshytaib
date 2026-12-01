@@ -14,7 +14,7 @@ export type PopularProductsSectionProps = {
 };
 
 /**
- * Deterministic seed “popular” slice — not real popularity metrics.
+ * Homepage "most ordered" rail — dashboard products flagged popular first.
  */
 export function PopularProductsSection({
   products,
@@ -44,9 +44,6 @@ export function PopularProductsSection({
             >
               الأكثر طلباً من أهلنا
             </h2>
-            <p className="typo-caption mt-1 text-text-muted">
-              اختيار تجريبي من المنيو — مو إحصائيات حقيقية
-            </p>
           </div>
           <Link
             href="/menu"

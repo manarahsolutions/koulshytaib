@@ -595,7 +595,7 @@ export function OfferForm({
             </p>
           )}
           <p className="text-xs text-text-muted">
-            الخصم للعرض فقط — ما ينطبق تلقائياً على السلة أو الدفع.
+            الخصم ينطبق تلقائياً بالسلة على المنتجات المختارة.
           </p>
         </div>
       </div>

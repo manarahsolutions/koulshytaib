@@ -115,7 +115,7 @@ export function AdminCustomersClient({
             <EmptyState
               icon={<Users />}
               title="ماكو زبائن حالياً"
-              description="الزبائن يظهرون بعد أول طلب ضيف أو بيانات التطوير."
+              description="الزبائن يظهرون هنا بعد أول طلب."
             />
           ) : items.length === 0 ? (
             <EmptyState
