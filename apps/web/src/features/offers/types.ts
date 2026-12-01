@@ -41,9 +41,14 @@ export type Offer = {
   ctaLabel: string;
   surface?: OfferSurface;
   /**
-   * Display-only copy from seed (not a live schedule).
+   * Optional display copy; when empty and endsAt is set, the customer UI
+   * shows the real end date instead.
    */
   expiresLabel?: string;
+  /** ISO — offer applies from this moment (inclusive) */
+  startsAt?: string;
+  /** ISO — offer stops applying at this moment */
+  endsAt?: string;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
@@ -65,6 +70,9 @@ export type CreateOfferInput = {
   ctaLabel?: string;
   surface?: OfferSurface;
   expiresLabel?: string;
+  /** ISO string; null clears the bound */
+  startsAt?: string | null;
+  endsAt?: string | null;
   sortOrder?: number;
 };
 

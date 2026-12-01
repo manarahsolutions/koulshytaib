@@ -13,6 +13,14 @@ export type CouponRecord = {
   expiresAt?: string;
   maxRedemptions?: number;
   redemptionCount: number;
+  /** Minimum order subtotal after offers (IQD) */
+  minSubtotal?: number;
+  /** Ceiling on the discount (IQD) */
+  maxDiscount?: number;
+  /** Max orders per customer phone */
+  perCustomerLimit?: number;
+  /** true = no stacking with product offers */
+  excludeOfferItems: boolean;
   createdAt: string;
   updatedAt: string;
 };

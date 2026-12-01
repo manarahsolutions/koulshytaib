@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import {
   OfferActiveBadge,
   OfferFeaturedBadge,
+  OfferScheduleBadge,
   OfferVisibilityBadge,
 } from "@/components/admin/offer-status-badges";
 import { useSortableDrag } from "@/components/admin/use-sortable-drag";
@@ -156,6 +157,7 @@ export function OfferTable({
                   <div className="flex flex-wrap gap-1.5">
                     <OfferActiveBadge active={offer.active} />
                     <OfferVisibilityBadge visible={offer.visible} />
+                    <OfferScheduleBadge startsAt={offer.startsAt} endsAt={offer.endsAt} />
                   </div>
                 </td>
                 <td className="px-3 py-3 text-text-muted">
@@ -286,6 +288,7 @@ export function OfferCards(props: OfferListProps) {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <OfferActiveBadge active={offer.active} />
                   <OfferVisibilityBadge visible={offer.visible} />
+                  <OfferScheduleBadge startsAt={offer.startsAt} endsAt={offer.endsAt} />
                   <OfferFeaturedBadge featured={offer.featured} />
                 </div>
                 <p className="typo-caption mt-2 text-text-muted">

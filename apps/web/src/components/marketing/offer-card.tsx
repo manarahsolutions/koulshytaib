@@ -4,6 +4,7 @@ import { DecorativeMotif } from "@/components/brand/decorative-motif";
 import { Badge } from "@/components/ui/badge";
 import { Price } from "@/components/ui/price";
 import type { CustomerOfferView } from "@/features/offers/selectors";
+import { formatIraqDayMonth } from "@/lib/datetime/iraq-day";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
 
@@ -24,6 +25,9 @@ export function OfferCard({
   className,
 }: OfferCardProps) {
   const { offer, price, oldPrice, discountLabel, href } = view;
+  const expiryLabel =
+    offer.expiresLabel ||
+    (offer.endsAt ? `ينتهي ${formatIraqDayMonth(offer.endsAt)}` : null);
   const isNavy = offer.surface === "navy";
 
   return (
@@ -100,7 +104,7 @@ export function OfferCard({
               {discountLabel}
             </Badge>
           ) : null}
-          {offer.expiresLabel ? (
+          {expiryLabel ? (
             <span
               className={cn(
                 "inline-flex items-center gap-1 text-xs",
@@ -112,7 +116,7 @@ export function OfferCard({
                 strokeWidth={ICON_STROKE.default}
                 aria-hidden
               />
-              {offer.expiresLabel}
+              {expiryLabel}
             </span>
           ) : null}
         </div>

@@ -14,6 +14,7 @@ import {
   buildCustomerOfferViews,
   splitFeaturedOffer,
 } from "@/features/offers/customer-offer-views";
+import { isOfferLive } from "@/features/offers/apply-offers";
 import type { Offer } from "@/features/offers/types";
 import { listCategories } from "@/features/products/category-repository";
 import {
@@ -63,7 +64,7 @@ export function getOfferCtaHref(productIds: string[]): string {
 
 /** Customer-facing eligibility: visible + active + ≥1 orderable product. */
 export function isCustomerEligibleOffer(offer: Offer): boolean {
-  if (!offer.visible || !offer.active) return false;
+  if (!isOfferLive(offer)) return false;
   const { orderable } = resolveLinkedProducts(offer);
   if (orderable.length === 0) return false;
 

@@ -195,6 +195,7 @@ export function selectCartSubtotal(state: CartState): number {
           product.price,
           item.selections ?? [],
         ),
+        baseUnitPrice: product.price,
         quantity: item.quantity,
       };
     })
@@ -215,6 +216,7 @@ export function selectCartPricedLines(state: CartState) {
           product.price,
           item.selections ?? [],
         ),
+        baseUnitPrice: product.price,
         quantity: item.quantity,
         name: product.name,
         lineKey: item.lineKey,
@@ -230,6 +232,14 @@ export function selectCartPricedLines(state: CartState) {
     selections: lines[index]!.selections,
     notes: lines[index]!.notes,
   }));
+}
+
+/** Part of the subtotal with no product offer applied (no-stacking coupons). */
+export function selectCartEligibleSubtotal(state: CartState): number {
+  return selectCartPricedLines(state).reduce(
+    (sum, line) => (line.offerId ? sum : sum + line.lineTotal),
+    0,
+  );
 }
 
 export function selectCartItemQuantity(

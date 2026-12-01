@@ -890,6 +890,10 @@ export async function createCouponAction(input: {
   value: number;
   maxRedemptions?: number;
   expiresAt?: string;
+  minSubtotal?: number;
+  maxDiscount?: number;
+  perCustomerLimit?: number;
+  excludeOfferItems?: boolean;
 }) {
   try {
     await requireManagerDb();
@@ -912,10 +916,13 @@ export async function setCouponActiveAction(id: string, active: boolean) {
   }
 }
 
-export async function validateCouponAction(code: string, subtotal: number) {
+export async function validateCouponAction(
+  code: string,
+  cart: { subtotal: number; eligibleSubtotal?: number; phone?: string },
+) {
   try {
     requireDb();
-    const data = await dbValidateCouponForSubtotal(code, subtotal);
+    const data = await dbValidateCouponForSubtotal(code, cart);
     return { ok: true as const, data };
   } catch (error) {
     return fail(error, "validateCoupon");

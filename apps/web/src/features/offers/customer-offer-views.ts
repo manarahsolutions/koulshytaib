@@ -3,6 +3,7 @@
  * them from Postgres rows and client hooks from the in-memory cache alike.
  */
 
+import { isOfferLive } from "@/features/offers/apply-offers";
 import { resolveOfferPricing } from "@/features/offers/pricing";
 import type { Offer } from "@/features/offers/types";
 import type { Category, Product } from "@/types/catalog";
@@ -13,11 +14,15 @@ function offerCtaHref(productIds: string[]): string {
   return "/menu";
 }
 
-/** Eligible = visible + active + ≥1 visible, available product in a visible category. */
+/**
+ * Eligible = live (active, visible, inside its schedule) + ≥1 visible,
+ * available product in a visible category.
+ */
 export function buildCustomerOfferViews(
   offers: Offer[],
   products: Product[],
   categories: Category[],
+  now: Date = new Date(),
 ): CustomerOfferView[] {
   const productById = new Map(products.map((p) => [p.id, p]));
   const visibleCategoryIds = new Set(
@@ -26,7 +31,7 @@ export function buildCustomerOfferViews(
 
   const views: CustomerOfferView[] = [];
   for (const offer of offers) {
-    if (!offer.visible || !offer.active) continue;
+    if (!isOfferLive(offer, now)) continue;
     const orderable = offer.productIds
       .map((id) => productById.get(id))
       .filter(

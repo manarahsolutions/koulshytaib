@@ -7,7 +7,8 @@
 import "server-only";
 import type { PaymentMethod } from "@prisma/client";
 import { Prisma } from "@prisma/client";
-import { calcCouponDiscount } from "@/features/checkout/coupon-math";
+import { evaluateCoupon } from "@/features/checkout/coupon-math";
+import { countCustomerCouponUses } from "@/features/coupons/db-coupon-repository";
 import {
   DELIVERY_AREA,
   DELIVERY_GOVERNORATE,
@@ -127,6 +128,7 @@ export async function dbPlaceGuestOrderAtomic(
       productId: string;
       name: string;
       catalogUnitPrice: number;
+      baseUnitPrice: number;
       quantity: number;
       notes?: string;
       selections: SelectedOption[];
@@ -169,6 +171,7 @@ export async function dbPlaceGuestOrderAtomic(
           product.price,
           validated.selections,
         ),
+        baseUnitPrice: product.price,
         quantity: qty,
         notes: notesParts.length ? notesParts.join(" | ") : undefined,
         selections: validated.selections,
@@ -184,6 +187,7 @@ export async function dbPlaceGuestOrderAtomic(
       catalogLines.map((l) => ({
         productId: l.productId,
         catalogUnitPrice: l.catalogUnitPrice,
+        baseUnitPrice: l.baseUnitPrice,
         quantity: l.quantity,
       })),
       offers,
@@ -203,6 +207,11 @@ export async function dbPlaceGuestOrderAtomic(
     });
 
     const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+    // Lines with no product offer — the base for no-stacking coupons
+    const eligibleSubtotal = priced.reduce(
+      (sum, p) => (p.offerId ? sum : sum + p.lineTotal),
+      0,
+    );
     const deliveryFee = Math.max(0, Math.floor(input.deliveryFee));
 
     let couponCode: string | null = null;
@@ -223,17 +232,18 @@ export async function dbPlaceGuestOrderAtomic(
       ) {
         throw new BackendError("VALIDATION", "تم استهلاك هذا الكود بالكامل");
       }
-      couponDiscount = calcCouponDiscount({
-        type: coupon.type as "percent" | "fixed_iqd",
-        value: coupon.value,
-        subtotal,
-      });
-      if (couponDiscount <= 0) {
-        throw new BackendError(
-          "VALIDATION",
-          "الكود ما يطبّق خصماً على هذا المجموع",
-        );
+      if (
+        coupon.perCustomerLimit != null &&
+        (await countCustomerCouponUses(tx, coupon.code, customerRow.id)) >=
+          coupon.perCustomerLimit
+      ) {
+        throw new BackendError("VALIDATION", "استخدمت هذا الكود قبل");
       }
+      const evaluated = evaluateCoupon(coupon, { subtotal, eligibleSubtotal });
+      if (!evaluated.ok) {
+        throw new BackendError("VALIDATION", evaluated.message);
+      }
+      couponDiscount = evaluated.discount;
       couponCode = coupon.code;
     }
 
@@ -287,10 +297,16 @@ export async function dbPlaceGuestOrderAtomic(
     });
 
     if (couponCode && couponDiscount > 0) {
-      await tx.coupon.update({
-        where: { code: couponCode },
-        data: { redemptionCount: { increment: 1 } },
-      });
+      // Atomic guard: two simultaneous orders cannot both take the last use.
+      const claimed = await tx.$executeRaw`
+        UPDATE "Coupon"
+        SET "redemptionCount" = "redemptionCount" + 1, "updatedAt" = NOW()
+        WHERE "code" = ${couponCode}
+          AND ("maxRedemptions" IS NULL OR "redemptionCount" < "maxRedemptions")
+      `;
+      if (claimed === 0) {
+        throw new BackendError("VALIDATION", "تم استهلاك هذا الكود بالكامل");
+      }
     }
 
     await tx.customerActivity.create({

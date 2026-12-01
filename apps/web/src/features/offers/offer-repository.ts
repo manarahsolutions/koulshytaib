@@ -192,6 +192,8 @@ export function createOffer(input: CreateOfferInput): Offer {
     ctaLabel: input.ctaLabel?.trim() || "اطلب العرض",
     surface: input.surface ?? "cream",
     expiresLabel: input.expiresLabel?.trim() || undefined,
+    startsAt: input.startsAt || undefined,
+    endsAt: input.endsAt || undefined,
     sortOrder: input.sortOrder ?? maxOrder + 1,
     createdAt: now,
     updatedAt: now,
@@ -272,6 +274,10 @@ export function updateOffer(id: string, input: UpdateOfferInput): Offer {
       input.expiresLabel !== undefined
         ? input.expiresLabel.trim() || undefined
         : existing.expiresLabel,
+    startsAt:
+      input.startsAt !== undefined ? input.startsAt || undefined : existing.startsAt,
+    endsAt:
+      input.endsAt !== undefined ? input.endsAt || undefined : existing.endsAt,
     sortOrder: input.sortOrder ?? existing.sortOrder,
     updatedAt: new Date().toISOString(),
   };

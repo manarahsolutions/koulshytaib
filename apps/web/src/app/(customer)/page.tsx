@@ -20,6 +20,9 @@ import type { Category, Product } from "@/types/catalog";
 import type { Reel } from "@/types/marketing";
 import type { Metadata } from "next";
 
+/** Re-render every 5 min so scheduled offers start and stop on time. */
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "كلشي طيب — أكل بيتي يوصل لبابك",
   description:

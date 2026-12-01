@@ -215,6 +215,9 @@ model Offer {
   ctaLabel        String       @default("اطلب العرض")
   surface         OfferSurface @default(cream)
   expiresLabel    String?
+  /// Optional schedule — the offer only applies inside [startsAt, endsAt)
+  startsAt        DateTime?
+  endsAt          DateTime?
   sortOrder       Int          @default(0)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
@@ -414,6 +417,14 @@ model Coupon {
   expiresAt       DateTime?
   maxRedemptions  Int?
   redemptionCount Int        @default(0)
+  /// Minimum order subtotal (after offers, IQD) for the code to apply
+  minSubtotal     Int?
+  /// Upper bound on the discount (IQD), mainly for percent codes
+  maxDiscount     Int?
+  /// Max non-cancelled orders per customer (phone) using this code
+  perCustomerLimit Int?
+  /// true = discount only the lines that have no product offer (no stacking)
+  excludeOfferItems Boolean  @default(false)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 

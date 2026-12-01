@@ -7,7 +7,8 @@ import type { Coupon as DbCoupon, CouponType as DbCouponType } from "@prisma/cli
 import { BackendError } from "@/lib/db/errors";
 import { prisma } from "@/lib/db/prisma";
 import { createOpaqueId } from "@/lib/id";
-import { calcCouponDiscount } from "@/features/checkout/coupon-math";
+import { evaluateCoupon } from "@/features/checkout/coupon-math";
+import { normalizeIraqiPhone } from "@/lib/format/phone";
 import type {
   CouponRecord,
   CouponTypeId,
@@ -26,9 +27,30 @@ export function mapCoupon(row: DbCoupon): CouponRecord {
     expiresAt: row.expiresAt?.toISOString(),
     maxRedemptions: row.maxRedemptions ?? undefined,
     redemptionCount: row.redemptionCount,
+    minSubtotal: row.minSubtotal ?? undefined,
+    maxDiscount: row.maxDiscount ?? undefined,
+    perCustomerLimit: row.perCustomerLimit ?? undefined,
+    excludeOfferItems: row.excludeOfferItems,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+function positiveIntOrNull(value: number | undefined): number | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  const n = Math.trunc(value);
+  return n > 0 ? n : null;
+}
+
+/** Non-cancelled orders this customer already placed with the code. */
+export async function countCustomerCouponUses(
+  db: Pick<typeof prisma, "order">,
+  code: string,
+  customerId: string,
+): Promise<number> {
+  return db.order.count({
+    where: { couponCode: code, customerId, status: { not: "cancelled" } },
+  });
 }
 
 export async function dbListCoupons(): Promise<CouponRecord[]> {
@@ -42,6 +64,10 @@ export async function dbCreateCoupon(input: {
   value: number;
   maxRedemptions?: number;
   expiresAt?: string;
+  minSubtotal?: number;
+  maxDiscount?: number;
+  perCustomerLimit?: number;
+  excludeOfferItems?: boolean;
 }): Promise<CouponRecord> {
   const code = input.code.trim().toUpperCase();
   if (!code || code.length < 3) {
@@ -61,8 +87,12 @@ export async function dbCreateCoupon(input: {
         code,
         type: input.type as DbCouponType,
         value: Math.trunc(input.value),
-        maxRedemptions: input.maxRedemptions ?? null,
+        maxRedemptions: positiveIntOrNull(input.maxRedemptions),
         expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+        minSubtotal: positiveIntOrNull(input.minSubtotal),
+        maxDiscount: positiveIntOrNull(input.maxDiscount),
+        perCustomerLimit: positiveIntOrNull(input.perCustomerLimit),
+        excludeOfferItems: Boolean(input.excludeOfferItems),
       },
     });
     return mapCoupon(row);
@@ -92,7 +122,7 @@ export async function dbSetCouponActive(
 
 export async function dbValidateCouponForSubtotal(
   codeRaw: string,
-  subtotal: number,
+  cart: { subtotal: number; eligibleSubtotal?: number; phone?: string },
 ): Promise<ValidateCouponResult> {
   const code = codeRaw.trim().toUpperCase();
   if (!code) throw new BackendError("VALIDATION", "اكتب كود الخصم");
@@ -111,18 +141,29 @@ export async function dbValidateCouponForSubtotal(
     throw new BackendError("VALIDATION", "تم استهلاك هذا الكود بالكامل");
   }
 
-  const discount = calcCouponDiscount({
-    type: row.type as "percent" | "fixed_iqd",
-    value: row.value,
-    subtotal,
-  });
-  if (discount <= 0) {
-    throw new BackendError("VALIDATION", "الكود ما يطبّق خصماً على هذا المجموع");
+  // Per-phone limit can only be checked once the phone is known; checkout
+  // re-checks it inside the order transaction regardless.
+  const phone = cart.phone ? normalizeIraqiPhone(cart.phone) : null;
+  if (row.perCustomerLimit != null && phone) {
+    const customer = await prisma.customer.findUnique({ where: { phone } });
+    if (
+      customer &&
+      (await countCustomerCouponUses(prisma, row.code, customer.id)) >=
+        row.perCustomerLimit
+    ) {
+      throw new BackendError("VALIDATION", "استخدمت هذا الكود قبل");
+    }
   }
+
+  const result = evaluateCoupon(row, {
+    subtotal: cart.subtotal,
+    eligibleSubtotal: cart.eligibleSubtotal ?? cart.subtotal,
+  });
+  if (!result.ok) throw new BackendError("VALIDATION", result.message);
 
   return {
     code: row.code,
-    discount,
+    discount: result.discount,
     type: row.type as "percent" | "fixed_iqd",
     value: row.value,
   };

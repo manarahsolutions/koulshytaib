@@ -142,6 +142,8 @@ export function mapOffer(
     ctaLabel: row.ctaLabel,
     surface: row.surface,
     expiresLabel: row.expiresLabel ?? undefined,
+    startsAt: row.startsAt?.toISOString(),
+    endsAt: row.endsAt?.toISOString(),
     sortOrder: row.sortOrder,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

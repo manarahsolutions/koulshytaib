@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Radio } from "@/components/ui/radio";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  selectCartEligibleSubtotal,
   selectCartSubtotal,
   useCartStore,
 } from "@/features/cart/cart-store";
@@ -119,6 +120,7 @@ export function CheckoutPageClient() {
   const formId = useId();
   const items = useCartStore((s) => s.items);
   const subtotal = useCartStore(selectCartSubtotal);
+  const eligibleSubtotal = useCartStore(selectCartEligibleSubtotal);
   const clearCart = useCartStore((s) => s.clearCart);
 
   const [values, setValues] = useState<FormValues>(INITIAL);
@@ -129,6 +131,9 @@ export function CheckoutPageClient() {
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
     discount: number;
+    /** Cart amounts the discount was computed for */
+    subtotal: number;
+    eligibleSubtotal: number;
   } | null>(null);
   const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
@@ -181,7 +186,11 @@ export function CheckoutPageClient() {
     setCouponLoading(true);
     setCouponMessage(null);
     try {
-      const result = await validateCouponAction(code, subtotal);
+      const result = await validateCouponAction(code, {
+        subtotal,
+        eligibleSubtotal,
+        phone: values.phone.trim() || undefined,
+      });
       if (!result.ok) {
         setAppliedCoupon(null);
         setCouponMessage(result.message);
@@ -190,13 +199,48 @@ export function CheckoutPageClient() {
       setAppliedCoupon({
         code: result.data.code,
         discount: result.data.discount,
+        subtotal,
+        eligibleSubtotal,
       });
       setCouponInput(result.data.code);
       setCouponMessage(`تم تطبيق الخصم: ${result.data.code}`);
     } finally {
       setCouponLoading(false);
     }
-  }, [couponInput, subtotal]);
+  }, [couponInput, subtotal, eligibleSubtotal, values.phone]);
+
+  // Cart changed after the code was applied → recompute (or drop) the discount
+  useEffect(() => {
+    if (!appliedCoupon) return;
+    if (
+      appliedCoupon.subtotal === subtotal &&
+      appliedCoupon.eligibleSubtotal === eligibleSubtotal
+    ) {
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const result = await validateCouponAction(appliedCoupon.code, {
+        subtotal,
+        eligibleSubtotal,
+      });
+      if (cancelled) return;
+      if (!result.ok) {
+        setAppliedCoupon(null);
+        setCouponMessage(`تم إلغاء الكود: ${result.message}`);
+        return;
+      }
+      setAppliedCoupon({
+        code: result.data.code,
+        discount: result.data.discount,
+        subtotal,
+        eligibleSubtotal,
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [appliedCoupon, subtotal, eligibleSubtotal]);
 
   const clearCoupon = useCallback(() => {
     setAppliedCoupon(null);

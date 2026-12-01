@@ -10,6 +10,10 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { Offer, OfferType } from "@/features/offers/types";
 import { resolveOfferPricing } from "@/features/offers/pricing";
+import {
+  iraqLocalInputToIso,
+  isoToIraqLocalInput,
+} from "@/lib/datetime/iraq-day";
 import { formatPriceIQD } from "@/lib/format/price";
 import { cn } from "@/lib/utils/cn";
 import type { Product } from "@/types/catalog";
@@ -29,6 +33,9 @@ export type OfferFormValues = {
   visible: boolean;
   active: boolean;
   featured: boolean;
+  /** datetime-local values, Iraq time */
+  startsAt: string;
+  endsAt: string;
 };
 
 export type OfferFormProps = {
@@ -50,6 +57,8 @@ export type OfferFormProps = {
     visible: boolean;
     active: boolean;
     featured: boolean;
+    startsAt: string | null;
+    endsAt: string | null;
   }) => Promise<string | null> | string | null;
 };
 
@@ -71,6 +80,8 @@ function toValues(offer?: Offer): OfferFormValues {
     visible: offer?.visible ?? true,
     active: offer?.active ?? true,
     featured: offer?.featured ?? false,
+    startsAt: isoToIraqLocalInput(offer?.startsAt),
+    endsAt: isoToIraqLocalInput(offer?.endsAt),
   };
 }
 
@@ -153,6 +164,9 @@ export function OfferForm({
         next.discountPercent = "النسبة لازم تكون بين 1 و 100";
       }
     }
+    if (values.startsAt && values.endsAt && values.endsAt <= values.startsAt) {
+      next.endsAt = "تاريخ النهاية لازم يكون بعد البداية";
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -187,6 +201,8 @@ export function OfferForm({
         visible: values.visible,
         active: values.active,
         featured: values.featured,
+        startsAt: iraqLocalInputToIso(values.startsAt),
+        endsAt: iraqLocalInputToIso(values.endsAt),
       });
       if (message) setFormError(message);
     } finally {
@@ -432,6 +448,59 @@ export function OfferForm({
               />
             </div>
           </div>
+
+          <fieldset className="space-y-2">
+            <legend className="typo-label text-text">مدة العرض (اختياري)</legend>
+            <p className="text-xs text-text-muted">
+              بتوقيت بغداد. العرض يشتغل ويطفي وحده بهاي التواريخ، وإذا تركتها
+              فارغة يبقى شغّال لحد ما توگفه.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor={`${formId}-starts`}
+                  className="text-xs text-text-muted"
+                >
+                  يبدأ من
+                </label>
+                <Input
+                  id={`${formId}-starts`}
+                  type="datetime-local"
+                  dir="ltr"
+                  value={values.startsAt}
+                  onChange={(e) =>
+                    setValues((v) => ({ ...v, startsAt: e.target.value }))
+                  }
+                  className="mt-1 text-start"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`${formId}-ends`}
+                  className="text-xs text-text-muted"
+                >
+                  ينتهي بـ
+                </label>
+                <Input
+                  id={`${formId}-ends`}
+                  type="datetime-local"
+                  dir="ltr"
+                  value={values.endsAt}
+                  onChange={(e) =>
+                    setValues((v) => ({ ...v, endsAt: e.target.value }))
+                  }
+                  invalid={Boolean(errors.endsAt)}
+                  aria-invalid={Boolean(errors.endsAt) || undefined}
+                  className="mt-1 text-start"
+                />
+                {errors.endsAt ? (
+                  <p className="mt-1 text-xs text-danger" role="alert">
+                    {errors.endsAt}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </fieldset>
 
           <ImageSrcField
             label="صورة العرض"

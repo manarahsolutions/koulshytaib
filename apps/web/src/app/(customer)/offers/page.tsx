@@ -4,6 +4,9 @@ import { OfferCard } from "@/components/marketing/offer-card";
 import { loadCustomerOffers } from "@/features/offers/server-customer-offers";
 import type { Metadata } from "next";
 
+/** Re-render every 5 min so scheduled offers start and stop on time. */
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "العروض",
   description: "عروض كلشي طيب — الخصم ينطبق على المنتجات المشمولة في السلة تلقائياً.",

@@ -13,6 +13,7 @@ import { OfferForm } from "@/components/admin/offer-form";
 import {
   OfferActiveBadge,
   OfferFeaturedBadge,
+  OfferScheduleBadge,
   OfferVisibilityBadge,
 } from "@/components/admin/offer-status-badges";
 import { Button } from "@/components/ui/button";
@@ -173,6 +174,7 @@ export function AdminOfferDetailClient() {
         <div className="flex flex-wrap gap-2">
           <OfferActiveBadge active={offer.active} />
           <OfferVisibilityBadge visible={offer.visible} />
+          <OfferScheduleBadge startsAt={offer.startsAt} endsAt={offer.endsAt} />
           <OfferFeaturedBadge featured={offer.featured} />
         </div>
         <div>

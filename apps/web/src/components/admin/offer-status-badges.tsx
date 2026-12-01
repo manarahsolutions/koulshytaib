@@ -1,4 +1,11 @@
-import { CheckCircle2, Eye, EyeOff, PauseCircle, Star } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  Eye,
+  EyeOff,
+  PauseCircle,
+  Star,
+} from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 export function OfferActiveBadge({ active }: { active: boolean }) {
@@ -47,6 +54,33 @@ export function OfferFeaturedBadge({ featured }: { featured: boolean }) {
     <span className="inline-flex items-center gap-1.5 rounded-md border border-warning/40 bg-warning-subtle px-2 py-1 text-xs font-semibold text-warning-text">
       <Star className="size-3.5" aria-hidden />
       <span>مميز</span>
+    </span>
+  );
+}
+
+/** Shown only when a schedule keeps the offer off right now. */
+export function OfferScheduleBadge({
+  startsAt,
+  endsAt,
+}: {
+  startsAt?: string;
+  endsAt?: string;
+}) {
+  const now = Date.now();
+  const upcoming = startsAt && new Date(startsAt).getTime() > now;
+  const ended = endsAt && new Date(endsAt).getTime() <= now;
+  if (!upcoming && !ended) return null;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold",
+        ended
+          ? "border-danger/25 bg-danger-subtle text-danger"
+          : "border-warning/40 bg-warning-subtle text-warning-text",
+      )}
+    >
+      <Clock className="size-3.5" aria-hidden />
+      <span>{ended ? "منتهي" : "مجدول"}</span>
     </span>
   );
 }

@@ -82,6 +82,25 @@ async function demoteOtherFeatured(exceptId: string): Promise<void> {
   });
 }
 
+/** ISO string → Date; empty / null / undefined → null. */
+function parseScheduleDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    throw new BackendError("VALIDATION", "تاريخ العرض غير صالح");
+  }
+  return date;
+}
+
+function assertSchedule(startsAt: Date | null, endsAt: Date | null): void {
+  if (startsAt && endsAt && endsAt.getTime() <= startsAt.getTime()) {
+    throw new BackendError(
+      "VALIDATION",
+      "تاريخ نهاية العرض لازم يكون بعد تاريخ البداية",
+    );
+  }
+}
+
 function includeProducts() {
   return { products: { select: { productId: true } } } as const;
 }
@@ -115,6 +134,11 @@ export async function dbCreateOffer(input: CreateOfferInput): Promise<Offer> {
     originalPrice: input.originalPrice,
   });
 
+  assertSchedule(
+    parseScheduleDate(input.startsAt),
+    parseScheduleDate(input.endsAt),
+  );
+
   const max = await prisma.offer.aggregate({ _max: { sortOrder: true } });
   const id = createOpaqueId("offer");
   const featured = input.featured ?? false;
@@ -146,6 +170,8 @@ export async function dbCreateOffer(input: CreateOfferInput): Promise<Offer> {
         ctaLabel: input.ctaLabel?.trim() || "اطلب العرض",
         surface: input.surface ?? "cream",
         expiresLabel: input.expiresLabel?.trim() || null,
+        startsAt: parseScheduleDate(input.startsAt),
+        endsAt: parseScheduleDate(input.endsAt),
         sortOrder: input.sortOrder ?? (max._max.sortOrder ?? 0) + 1,
         products: {
           create: productIds.map((productId) => ({ productId })),
@@ -212,6 +238,14 @@ export async function dbUpdateOffer(
     });
   }
 
+  const startsAt =
+    input.startsAt !== undefined
+      ? parseScheduleDate(input.startsAt)
+      : existing.startsAt;
+  const endsAt =
+    input.endsAt !== undefined ? parseScheduleDate(input.endsAt) : existing.endsAt;
+  assertSchedule(startsAt, endsAt);
+
   const featured = input.featured ?? existing.featured;
 
   const row = await prisma.$transaction(async (tx) => {
@@ -261,6 +295,8 @@ export async function dbUpdateOffer(
           input.expiresLabel !== undefined
             ? input.expiresLabel.trim() || null
             : existing.expiresLabel,
+        startsAt,
+        endsAt,
         sortOrder: input.sortOrder ?? existing.sortOrder,
       },
       include: includeProducts(),

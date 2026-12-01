@@ -7,8 +7,13 @@ import {
   setCouponActiveAction,
 } from "@/app/actions/backend";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import {
+  formatIraqDateTime,
+  iraqLocalInputToIso,
+} from "@/lib/datetime/iraq-day";
 import { formatPriceIQD } from "@/lib/format/price";
 import type { CouponRecord } from "@/features/coupons/types";
 
@@ -30,6 +35,12 @@ export function AdminCouponsClient({
   const [type, setType] = useState<"percent" | "fixed_iqd">("percent");
   const [value, setValue] = useState("");
   const [maxRedemptions, setMaxRedemptions] = useState("");
+  const [minSubtotal, setMinSubtotal] = useState("");
+  const [maxDiscount, setMaxDiscount] = useState("");
+  // Sensible defaults for new codes: once per customer, no stacking on offers
+  const [perCustomerLimit, setPerCustomerLimit] = useState("1");
+  const [excludeOfferItems, setExcludeOfferItems] = useState(true);
+  const [expiresAt, setExpiresAt] = useState("");
 
   const onCreate = async (event: FormEvent) => {
     event.preventDefault();
@@ -37,17 +48,22 @@ export function AdminCouponsClient({
     setError(null);
     try {
       const parsed = Number(value.trim());
-      const max = maxRedemptions.trim()
-        ? Number(maxRedemptions.trim())
-        : undefined;
+      const optionalInt = (raw: string) => {
+        const n = Number(raw.trim());
+        return raw.trim() && Number.isFinite(n) && n > 0
+          ? Math.trunc(n)
+          : undefined;
+      };
       const result = await createCouponAction({
         code,
         type,
         value: parsed,
-        maxRedemptions:
-          max != null && Number.isFinite(max) && max > 0
-            ? Math.trunc(max)
-            : undefined,
+        maxRedemptions: optionalInt(maxRedemptions),
+        minSubtotal: optionalInt(minSubtotal),
+        maxDiscount: optionalInt(maxDiscount),
+        perCustomerLimit: optionalInt(perCustomerLimit),
+        excludeOfferItems,
+        expiresAt: iraqLocalInputToIso(expiresAt) ?? undefined,
       });
       if (!result.ok) {
         setError(result.message);
@@ -56,6 +72,11 @@ export function AdminCouponsClient({
       setCode("");
       setValue("");
       setMaxRedemptions("");
+      setMinSubtotal("");
+      setMaxDiscount("");
+      setPerCustomerLimit("1");
+      setExcludeOfferItems(true);
+      setExpiresAt("");
       router.refresh();
     } finally {
       setBusy(false);
@@ -124,11 +145,63 @@ export function AdminCouponsClient({
             id={`${formId}-max`}
             type="number"
             inputMode="numeric"
-            placeholder="حد الاستخدام (اختياري)"
+            placeholder="عدد الاستخدامات الكلي (اختياري)"
             value={maxRedemptions}
             onChange={(e) => setMaxRedemptions(e.target.value)}
           />
         </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="text-xs text-text-muted">
+            أقل مبلغ للطلب (د.ع)
+            <Input
+              type="number"
+              inputMode="numeric"
+              placeholder="مثلاً 15000"
+              value={minSubtotal}
+              onChange={(e) => setMinSubtotal(e.target.value)}
+              className="mt-1"
+            />
+          </label>
+          <label className="text-xs text-text-muted">
+            أقصى خصم (د.ع)
+            <Input
+              type="number"
+              inputMode="numeric"
+              placeholder="مثلاً 5000"
+              value={maxDiscount}
+              onChange={(e) => setMaxDiscount(e.target.value)}
+              className="mt-1"
+            />
+          </label>
+          <label className="text-xs text-text-muted">
+            مرات لكل زبون (رقم هاتف)
+            <Input
+              type="number"
+              inputMode="numeric"
+              placeholder="فارغ = بلا حد"
+              value={perCustomerLimit}
+              onChange={(e) => setPerCustomerLimit(e.target.value)}
+              className="mt-1"
+            />
+          </label>
+          <label className="text-xs text-text-muted">
+            ينتهي بـ (اختياري)
+            <Input
+              type="datetime-local"
+              dir="ltr"
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
+              className="mt-1 text-start"
+            />
+          </label>
+        </div>
+        <Checkbox
+          id={`${formId}-no-stack`}
+          checked={excludeOfferItems}
+          onChange={(e) => setExcludeOfferItems(e.target.checked)}
+          label="ما ينطبق على المنتجات اللي عليها عرض"
+          description="الكود يخصم بس من الأكل اللي ما عليه عرض، حتى ما ينجمع خصمين على نفس الطبق"
+        />
         <Button type="submit" loading={busy} size="sm">
           إنشاء
         </Button>
@@ -165,6 +238,27 @@ export function AdminCouponsClient({
                   {c.maxRedemptions != null ? ` / ${c.maxRedemptions}` : ""}
                   {" · "}
                   {c.active ? "فعّال" : "معطّل"}
+                </p>
+                <p className="typo-caption text-text-muted">
+                  {[
+                    c.minSubtotal != null
+                      ? `من ${formatPriceIQD(c.minSubtotal)}`
+                      : null,
+                    c.maxDiscount != null
+                      ? `أقصى خصم ${formatPriceIQD(c.maxDiscount)}`
+                      : null,
+                    c.perCustomerLimit != null
+                      ? `${c.perCustomerLimit} لكل زبون`
+                      : "بلا حد لكل زبون",
+                    c.excludeOfferItems
+                      ? "ما ينجمع ويا العروض"
+                      : "ينجمع ويا العروض",
+                    c.expiresAt
+                      ? `ينتهي ${formatIraqDateTime(c.expiresAt)}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
               <Button
