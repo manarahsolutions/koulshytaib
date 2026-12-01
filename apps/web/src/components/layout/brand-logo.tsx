@@ -9,11 +9,12 @@ export type BrandLogoProps = {
 };
 
 /**
- * Brand lockup from assets/logo2 — navy-on-transparent webp for cream headers.
+ * Brand lockup in brand green (#0A9762, from assets/brand-sheet.jpg) on
+ * transparent — reads clearly on the cream header.
  */
 export function BrandLogo({ className, compact = false }: BrandLogoProps) {
   const height = compact ? 36 : 44;
-  const width = Math.round(height * (321 / 206));
+  const width = Math.round(height * (458 / 304));
 
   return (
     <Link
@@ -26,7 +27,7 @@ export function BrandLogo({ className, compact = false }: BrandLogoProps) {
       aria-label="كلشي طيب — الصفحة الرئيسية"
     >
       <Image
-        src="/brand/logo2.webp"
+        src="/brand/logo-green.webp"
         alt="كلشي طيب"
         width={width}
         height={height}
