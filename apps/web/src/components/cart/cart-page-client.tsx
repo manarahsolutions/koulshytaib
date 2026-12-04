@@ -45,8 +45,8 @@ function CartPageClientContent() {
       <PageContainer width="narrow" className="py-10">
         <EmptyState
           icon={<ShoppingBag strokeWidth={ICON_STROKE.default} />}
-          title="السلة فاضية"
-          description="بعد ما اخترت شنو تحب، راح تلقاه هنا."
+          title="السلة فارغة"
+          description="اللي تضيفه ينتظرك هنا"
           action={
             <Link
               href="/menu"

@@ -88,9 +88,9 @@ export function CartSheet() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
-            <p className="font-semibold text-text">السلة فاضية</p>
+            <p className="font-semibold text-text">السلة فارغة</p>
             <p className="typo-caption text-text-muted">
-              بعد ما اخترت شنو تحب، راح تلقاه هنا.
+              اللي تضيفه ينتظرك هنا
             </p>
             <Link
               href="/menu"
