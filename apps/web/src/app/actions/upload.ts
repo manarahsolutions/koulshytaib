@@ -46,7 +46,10 @@ function normalizeReadWriteToken(
 ): string | undefined {
   const token = raw?.trim().replace(/^["']|["']$/g, "");
   if (!token) return undefined;
-  if (!token.startsWith("vercel_blob_rw_")) return undefined;
+  // Classic tokens start with vercel_blob_rw_; newer stores issue v2 (JWT-like) tokens
+  if (!token.startsWith("vercel_blob_rw_") && !token.startsWith("eyJ")) {
+    return undefined;
+  }
   return token;
 }
 
