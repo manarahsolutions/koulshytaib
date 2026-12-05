@@ -52,6 +52,18 @@ export function productHasRequiredOptions(product: Product): boolean {
   );
 }
 
+/**
+ * A required choice changes the price (size, with cheese, …): the base price
+ * means nothing on its own, so it is shown only once the choice is made.
+ */
+export function productPriceDependsOnVariant(product: Product): boolean {
+  return (product.optionGroups ?? []).some(
+    (g) =>
+      g.required &&
+      g.options.some((o) => o.available && Math.trunc(o.priceDelta) !== 0),
+  );
+}
+
 export function productHasOptions(product: Product): boolean {
   return (product.optionGroups ?? []).some((g) => g.options.length > 0);
 }

@@ -20,6 +20,7 @@ import { getCategoryById } from "@/features/products/category-repository";
 import {
   configuredUnitPrice,
   productHasOptions,
+  productPriceDependsOnVariant,
   resolveAndValidateSelections,
 } from "@/features/products/product-options";
 import { useProductOfferPrice } from "@/features/offers/use-offers";
@@ -107,6 +108,14 @@ function ProductDetailClientContent() {
   const images = getProductImages(product);
   const groups = product.optionGroups ?? [];
   const hasOptions = productHasOptions(product);
+  const variantPriced = productPriceDependsOnVariant(product);
+  // Price shows only once every required choice (size, with cheese, …) is made.
+  const priceHidden =
+    variantPriced && !resolveAndValidateSelections(product, selectedIds).ok;
+  const variantGroupNames = groups
+    .filter((g) => g.required && g.options.some((o) => o.available))
+    .map((g) => g.name)
+    .join(" و");
 
   const toggleSingle = (groupId: string, optionId: string) => {
     setOptionError(null);
@@ -224,17 +233,23 @@ function ProductDetailClientContent() {
         </div>
 
         <div className="mt-4">
-          <Price
-            amount={offerPrice.price}
-            compareAtAmount={offerPrice.compareAt}
-            size="lg"
-          />
+          {priceHidden ? (
+            <p className="text-base font-semibold text-text-muted">
+              اختار {variantGroupNames} حتى يطلع السعر
+            </p>
+          ) : (
+            <Price
+              amount={offerPrice.price}
+              compareAtAmount={offerPrice.compareAt}
+              size="lg"
+            />
+          )}
           {offerPrice.offerTitle ? (
             <p className="typo-caption mt-1 text-brand-primary">
               عرض: {offerPrice.offerTitle}
             </p>
           ) : null}
-          {hasOptions && unitPrice !== product.price ? (
+          {hasOptions && !variantPriced && unitPrice !== product.price ? (
             <p className="typo-caption mt-1 text-text-muted">
               الأساسي {formatPriceIQD(product.price)} + الخيارات
             </p>
@@ -261,12 +276,20 @@ function ProductDetailClientContent() {
                   <div className="space-y-2">
                     {availableOptions.map((option) => {
                       const checked = selectedIds.includes(option.id);
+                      // In a priced variant group show each choice's own
+                      // price, not a +/- against a hidden base price.
                       const deltaLabel =
-                        option.priceDelta === 0
-                          ? null
-                          : option.priceDelta > 0
-                            ? `+${formatPriceIQD(option.priceDelta)}`
-                            : formatPriceIQD(option.priceDelta);
+                        variantPriced &&
+                        group.required &&
+                        group.selection === "SINGLE"
+                          ? formatPriceIQD(
+                              Math.max(0, product.price + option.priceDelta),
+                            )
+                          : option.priceDelta === 0
+                            ? null
+                            : option.priceDelta > 0
+                              ? `+${formatPriceIQD(option.priceDelta)}`
+                              : formatPriceIQD(option.priceDelta);
                       if (group.selection === "SINGLE") {
                         return (
                           <label
@@ -359,7 +382,9 @@ function ProductDetailClientContent() {
               onClick={handleAdd}
               className="h-12 w-full rounded-2xl"
             >
-              أضف للسلة · {formatPriceIQD(offerPrice.price * qty)}
+              {priceHidden
+                ? "أضف للسلة"
+                : `أضف للسلة · ${formatPriceIQD(offerPrice.price * qty)}`}
             </Button>
           </div>
         )}

@@ -12,7 +12,10 @@ import {
   useCartStore,
 } from "@/features/cart/cart-store";
 import { useProductOfferPrice } from "@/features/offers/use-offers";
-import { productHasRequiredOptions } from "@/features/products/product-options";
+import {
+  productHasRequiredOptions,
+  productPriceDependsOnVariant,
+} from "@/features/products/product-options";
 import { isProductAvailable } from "@/features/products/selectors";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
@@ -64,6 +67,20 @@ export function ProductCard({
     }
     addItem(product.id, 1);
   };
+
+  const priceTag = productPriceDependsOnVariant(product) ? (
+    <span className="min-w-0 text-xs font-medium text-text-muted">
+      السعر حسب الاختيار
+    </span>
+  ) : (
+    <Price
+      amount={offerPrice.price}
+      compareAtAmount={offerPrice.compareAt}
+      size="sm"
+      stack
+      className="min-w-0"
+    />
+  );
 
   const quantityControl =
     !available ? (
@@ -161,13 +178,7 @@ export function ProductCard({
             {product.description}
           </p>
           <div className="mt-1 flex items-end justify-between gap-3">
-            <Price
-              amount={offerPrice.price}
-              compareAtAmount={offerPrice.compareAt}
-              size="sm"
-              stack
-              className="min-w-0"
-            />
+            {priceTag}
             {quantityControl}
           </div>
         </div>
@@ -253,13 +264,7 @@ export function ProductCard({
         </div>
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <Price
-            amount={offerPrice.price}
-            compareAtAmount={offerPrice.compareAt}
-            size="sm"
-            stack
-            className="min-w-0"
-          />
+          {priceTag}
           {quantityControl}
         </div>
       </div>
