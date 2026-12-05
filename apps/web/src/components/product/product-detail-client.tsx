@@ -112,6 +112,16 @@ function ProductDetailClientContent() {
   // Price shows only once every required choice (size, with cheese, …) is made.
   const priceHidden =
     variantPriced && !resolveAndValidateSelections(product, selectedIds).ok;
+  // The first priced single-choice group lists full prices; later groups
+  // (e.g. fried +3,000) stay as add-ons so the numbers don't mislead.
+  const fullPriceGroupId = variantPriced
+    ? groups.find(
+        (g) =>
+          g.required &&
+          g.selection === "SINGLE" &&
+          g.options.some((o) => o.available && o.priceDelta !== 0),
+      )?.id
+    : undefined;
   const variantGroupNames = groups
     .filter((g) => g.required && g.options.some((o) => o.available))
     .map((g) => g.name)
@@ -279,9 +289,7 @@ function ProductDetailClientContent() {
                       // In a priced variant group show each choice's own
                       // price, not a +/- against a hidden base price.
                       const deltaLabel =
-                        variantPriced &&
-                        group.required &&
-                        group.selection === "SINGLE"
+                        group.id === fullPriceGroupId
                           ? formatPriceIQD(
                               Math.max(0, product.price + option.priceDelta),
                             )
