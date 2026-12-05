@@ -14,6 +14,22 @@ import { useLiveActiveOrder } from "@/features/orders/use-live-active-order";
 import { ICON_STROKE } from "@/lib/ui/icon-stroke";
 import { cn } from "@/lib/utils/cn";
 
+const AUTO_OPEN_WINDOW_MS = 10 * 60 * 1000;
+
+/** True the first time the success page loads for a fresh order. */
+function shouldAutoOpenWhatsApp(orderId: string, createdAt: string): boolean {
+  try {
+    const age = Date.now() - new Date(createdAt).getTime();
+    if (!Number.isFinite(age) || age > AUTO_OPEN_WINDOW_MS) return false;
+    const key = `kitchen-wa-opened:${orderId}`;
+    if (window.sessionStorage.getItem(key)) return false;
+    window.sessionStorage.setItem(key, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function OrderSuccessClient() {
   const { order, liveTracking } = useLiveActiveOrder();
   const [kitchenUrl, setKitchenUrl] = useState<string | null | undefined>(
@@ -35,6 +51,12 @@ export function OrderSuccessClient() {
       }
       setKitchenError(null);
       setKitchenUrl(result.data.url);
+      // Same step as placing the order: open the kitchen WhatsApp chat right
+      // away (once per order, and only for a just-placed order).
+      const url = result.data.url;
+      if (url && shouldAutoOpenWhatsApp(order.id, order.createdAt)) {
+        window.location.assign(url);
+      }
     })();
     return () => {
       cancelled = true;
@@ -117,8 +139,8 @@ export function OrderSuccessClient() {
             تثبيت الطلب على واتساب
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-text-muted">
-            اضغط الزر، تأكد من الرسالة، ثم اضغط إرسال في واتساب حتى يستلم المطبخ
-            تفاصيل طلبك.
+            انفتح واتساب برسالة طلبك جاهزة، بس اضغط إرسال. إذا ما انفتح، اضغط
+            الزر.
           </p>
           <button
             type="button"
